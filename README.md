@@ -6,7 +6,7 @@ built for CC3049 – Mobile Device Programming. The assignment is in [`docs/`](d
 ## Status
 
 **📋 Full checklist: [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md)**: every requirement, its status and where it's implemented.
-**📄 Project report: [`docs/REPORT.md`](docs/REPORT.md)**: what UPlants is, how it's built, and how each part answers the brief.
+**📄 Project report**: delivered separately as a Word/PDF document (in Portuguese). Architecture diagram: [`docs/img/deployment-flow.svg`](docs/img/deployment-flow.svg); data model: [`database/README.md`](database/README.md).
 
 | Area | ✅ Done | 🟡 Partial | ❌ Not started |
 |---|---|---|---|
@@ -24,7 +24,7 @@ Deadline: **15 December 2026** (report + GitHub link + demo video).
 
 The app never talks to Supabase directly. Each feature is an independent service with its own REST API,
 and only the services hold the Supabase keys.
-The services run in Docker on the developer's PC; Supabase is in the cloud. More in the [report](docs/REPORT.md#26-where-it-runs).
+The services run in Docker on the developer's PC; Supabase is in the cloud. See the [deployment diagram](docs/img/deployment-flow.svg).
 
 ## Repository layout
 
@@ -37,7 +37,7 @@ The services run in Docker on the developer's PC; Supabase is in the cloud. More
 | [`services/interactions-service/`](services/interactions-service/README.md) | Comments, likes, ratings, views, post stats (Kotlin / Ktor, port 8082) |
 | [`services/favorites-service/`](services/favorites-service/README.md) | Favourite lists with custom names (Kotlin / Ktor, port 8083) |
 | [`services/messaging-service/`](services/messaging-service/README.md) | Private messages and sharing posts with other users (Kotlin / Ktor, port 8084) |
-| `docs/` | Assignment brief, [requirements checklist](docs/REQUIREMENTS.md) and [project report](docs/REPORT.md) |
+| `docs/` | Assignment brief, [requirements checklist](docs/REQUIREMENTS.md) and the [deployment diagram](docs/img/deployment-flow.svg) |
 
 ## Getting started
 
