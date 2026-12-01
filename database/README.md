@@ -95,8 +95,14 @@ Supabase dashboard → **SQL Editor** → paste each file, in order → **Run**:
 | `006_seed_categories.sql` | Starting plant categories |
 | `007_service_role_grants.sql` | Gives the secret key (`service_role`) read/write access to our tables; the publishable key stays locked out |
 | `008_dedupe_triggers_and_notifications.sql` | Drops older duplicate counter triggers (counts were doubled), keeps the notification triggers in the repo, recounts everything |
+| `009_dedupe_categories.sql` | Keeps only the 8 categories from 006 (older near-duplicates created in the dashboard are removed) |
 
 Every file is safe to run again. If one fails, fix the cause and re-run that file.
+
+## Demo data
+
+`seed/` fills the database with demo users, posts, comments, ratings, follows, lists and messages, and can remove them again.
+See [seed/README.md](seed/README.md).
 
 ## Dashboard settings
 
