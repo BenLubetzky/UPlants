@@ -12,3 +12,8 @@
 build/
 local.properties
 .DS_Store
+
+# Report drafts (Word/PDF) are kept outside the repo
+*.docx
+~$*.docx
+/report*.pdf
