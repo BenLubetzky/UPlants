@@ -59,7 +59,7 @@ Last updated: 2026-11-12 (app: optional 22-25, offline and adaptation)
 
 | Item | Status |
 |---|---|
-| Written report (module design, data model, APIs, interface) | 🟡 Draft in [REPORT.md](REPORT.md): app, architecture, modules, data model, APIs. App screens still to document |
+| Written report (module design, data model, APIs, interface) | 🟡 Word/PDF report (Portuguese), kept outside the repo: architecture and data-model diagrams and app screenshots added; final review pending |
 | Code on GitHub | 🟡 Repository exists, work in progress |
 | Demo video | ❌ |
 
