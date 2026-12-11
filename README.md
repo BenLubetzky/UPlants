@@ -30,7 +30,7 @@ The services run in Docker on the developer's PC; Supabase is in the cloud. See 
 
 | Folder | What's inside |
 |---|---|
-| [`android/`](android/README.md) | Kotlin + Jetpack Compose app (MVVM) |
+| [`android/`](android/README.md) | Kotlin + Jetpack Compose app (MVVM): one Gradle module per feature (`feature/*`), shared `core`, and `app` that ties them together |
 | [`database/`](database/README.md) | Supabase schema and the migrations applied to it |
 | [`services/users-service/`](services/users-service/README.md) | Accounts, profiles, user search, follows, interests (Kotlin / Ktor, port 8080) |
 | [`services/content-service/`](services/content-service/README.md) | Posts & categories: browse, search, personalised feed, publish (Kotlin / Ktor, port 8081) |
