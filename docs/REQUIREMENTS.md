@@ -53,7 +53,7 @@ Last updated: 2026-12-11 (all requirements implemented, demo video ready)
 | I4 | Each service runs in its own Docker container(s) | ✅ | One Dockerfile per service in `services/*/` |
 | I5 | Services integrated with Docker Compose | ✅ | Root `docker-compose.yml`: `users-service` (8080), `content-service` (8081), `interactions-service` (8082), `favorites-service` (8083), `messaging-service` (8084), `notifications-service` (8085) |
 | I6 | Services designed for graceful degradation | ✅ | Every service answers 503 when Supabase is unreachable |
-| I7 | MVVM in each app module | ✅ | Auth, feed, post detail, publish, profile, search, lists, messages, notifications and dashboard follow it (`ViewModel` + `StateFlow<UiState>` + screen) |
+| I7 | Each functionality an independent app module, MVVM in each | ✅ | One Gradle module per feature (`android/feature/*`: auth, feed, post, publish, profile, search, lists, messages, dashboard, notifications), each depending only on `:core`; `:app` integrates them ([android/README.md](../android/README.md#modules)). Every screen is `ViewModel` + `StateFlow<UiState>` + screen |
 
 ## Deliverables
 

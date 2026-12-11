@@ -22,3 +22,14 @@ dependencyResolutionManagement {
 
 rootProject.name = "UPlants"
 include(":app")
+include(":core")
+include(":feature:auth")
+include(":feature:feed")
+include(":feature:post")
+include(":feature:publish")
+include(":feature:profile")
+include(":feature:search")
+include(":feature:lists")
+include(":feature:messages")
+include(":feature:dashboard")
+include(":feature:notifications")

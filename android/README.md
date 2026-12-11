@@ -39,11 +39,35 @@ How requests work ([`AppContainer.kt`](app/src/main/java/com/uplants/app/AppCont
 - `apiCall { }` turns failures into `ApiException(kind)`: offline, 401, 403, 404, 409, 400 (with the service's message), 503.
   Screens show a matching message, so one service being down only affects the part of the screen that uses it.
 
-## Structure
+## Modules
+
+Each functionality is its own Gradle module (the assignment's "independent mobile application module"), and every
+feature module depends only on `:core`, never on another feature. `:app` puts them together.
 
 ```
-app/src/main/java/com/uplants/app/
-├── MainActivity.kt, UPlantsApplication.kt, AppContainer.kt   # entry point + manual DI
+:app                      MainActivity, login / main-app switch, MainScreen (bottom navigation + NavHost)
+ ├── :feature:auth          login, sign up, continue as guest              → users-service
+ ├── :feature:feed          "For you" + Explore, sorting and filters       → content-service
+ ├── :feature:post          post detail, comments, likes, stars, save, share → content, interactions, favorites, messaging
+ ├── :feature:publish       photo / video / audio / text, live recording with GPS + sensors → content-service
+ ├── :feature:profile       profiles, follow, interests, edit; Profile tab for visitors → users-service
+ ├── :feature:search        posts and people                                → content-service, users-service
+ ├── :feature:lists         favourite lists                                 → favorites-service
+ ├── :feature:messages      inbox and chat                                  → messaging-service
+ ├── :feature:dashboard     statistics of your posts                       → content, interactions
+ ├── :feature:notifications notifications screen                            → notifications-service
+ └── :core                  shared by all of the above (below)
+```
+
+`:core` holds what more than one feature needs: the data layer (one repository per microservice), networking,
+offline cache, device hardware, notifications, shared components, the theme, the navigation routes, the string
+resources and `AppContainer`. Its namespace is `com.uplants.app`, so `R` and `BuildConfig` keep that package.
+The Kotlin packages didn't change when the code was split into modules (e.g. `com.uplants.app.ui.feed` is in
+`feature/feed/`).
+
+```
+core/src/main/java/com/uplants/app/
+├── UPlantsApplication.kt, AppContainer.kt   # application class + manual DI
 ├── data/
 │   ├── network/      # service URLs, auth interceptor, token refresh, apiCall error mapping,
 │   │                 # NetworkMonitor (online / metered / Data Saver / low RAM), ServiceHealth
@@ -58,20 +82,7 @@ app/src/main/java/com/uplants/app/
 │   ├── device/       # GPS (LocationReader), sensors (SensorReader), microphone (AudioRecorder), local files
 │   └── notifications/ # notifications-service, ActivityChecker, ActivityCheckWorker (WorkManager), Notifier, deep links
 └── ui/
-    ├── UPlantsApp.kt, AppViewModel.kt   # auth screens, or the main app once logged in / guest
-    ├── main/         # MainScreen: bottom navigation + NavHost
-    ├── navigation/   # type-safe routes
-    ├── auth/         # login, sign up, validation
-    ├── feed/         # FeedScreen + FeedViewModel
-    ├── post/         # PostDetailScreen + ViewModel, "save to list" and "share" sheets
-    ├── publish/      # PublishScreen + ViewModel + validation
-    ├── profile/      # ProfileScreen (own + others), edit profile, InterestsScreen, FollowListScreen
-    ├── search/       # SearchScreen: posts and people
-    ├── lists/        # MyListsScreen, ListDetailScreen
-    ├── messages/     # InboxScreen, ChatScreen (polls for new messages every 5 s while open)
-    ├── notifications/ # NotificationsScreen: everything notifications-service has for you
-    ├── dashboard/    # DashboardScreen, PostStatsScreen, Canvas charts
-    ├── account/      # the Profile tab for visitors (log-in prompt)
+    ├── navigation/   # type-safe routes (shared, so features can open each other's screens without depending on them)
     ├── common/       # PostCard, UserRow, MediaPlayer, Paginator, avatars, stars, loading/error states, UiText
     └── theme/
 ```
@@ -136,4 +147,4 @@ disable|enable` (mobile data = metered), `docker compose stop|start messaging-se
 - Files are streamed to content-service (`UriRequestBody`), never loaded whole into memory; max 50 MB.
 - On the emulator: the virtual camera works, and the location comes from the emulator's extended controls (⋯ → Location).
 
-Unit tests: `./gradlew test` (or right-click `app/src/test` → Run).
+Unit tests: `./gradlew test` runs them in every module (they live in `core/src/test` and `feature/*/src/test`).
