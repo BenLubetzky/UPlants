@@ -97,8 +97,9 @@ data class ViewInsert(
     @SerialName("viewer_id") val viewerId: String? = null,
 )
 
+/** `author_id` of a comment or a post: who may delete it / see its statistics. */
 @Serializable
-data class CommentOwnerRow(@SerialName("author_id") val authorId: String)
+data class AuthorIdRow(@SerialName("author_id") val authorId: String)
 
 @Serializable
 data class StarsRow(val stars: Int)

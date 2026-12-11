@@ -29,6 +29,7 @@ class ApplicationTest {
         assertEquals(HttpStatusCode.Unauthorized, client.put("$post/reaction").status)
         assertEquals(HttpStatusCode.Unauthorized, client.put("$post/rating").status)
         assertEquals(HttpStatusCode.Unauthorized, client.get("$post/me").status)
+        assertEquals(HttpStatusCode.Unauthorized, client.get("$post/stats").status)
     }
 
     @Test

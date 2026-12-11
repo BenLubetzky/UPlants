@@ -2,7 +2,7 @@ package com.uplants.interactions.service
 
 import com.uplants.interactions.models.CommentDto
 import com.uplants.interactions.models.CommentInsert
-import com.uplants.interactions.models.CommentOwnerRow
+import com.uplants.interactions.models.AuthorIdRow
 import com.uplants.interactions.models.CommentPage
 import com.uplants.interactions.models.MyInteractions
 import com.uplants.interactions.models.PostStats
@@ -42,7 +42,10 @@ sealed interface ServiceResult<out T> {
 private val POST_NOT_FOUND = ServiceResult.Fail(HttpStatusCode.NotFound, "Post not found")
 
 /** Comments, likes/dislikes, star ratings and views. Owns `comments`, `reactions`, `ratings`, `post_views`. */
-class InteractionsService(private val supabase: SupabaseClient) {
+class InteractionsService(
+    private val supabase: SupabaseClient,
+    private val visitorViews: VisitorViews = VisitorViews(),
+) {
 
     private val log = LoggerFactory.getLogger(InteractionsService::class.java)
 
@@ -92,7 +95,7 @@ class InteractionsService(private val supabase: SupabaseClient) {
             parameter("id", "eq.$commentId")
         }
         if (!lookup.status.isSuccess()) return upstreamError(lookup)
-        val owner = lookup.body<List<CommentOwnerRow>>().firstOrNull() ?: return notFound
+        val owner = lookup.body<List<AuthorIdRow>>().firstOrNull() ?: return notFound
         if (owner.authorId != userId) return ServiceResult.Fail(HttpStatusCode.Forbidden, "You can only delete your own comments")
 
         val response = http.delete("$restUrl/comments") {
@@ -162,10 +165,15 @@ class InteractionsService(private val supabase: SupabaseClient) {
 
     // --- Views ---
 
-    /** Records a view. A logged-in user opening the same post again within 30 minutes isn't counted twice. */
-    suspend fun recordView(viewerId: String?, postId: String): ServiceResult<Unit> = with(supabase) {
+    /**
+     * Records a view. Opening the same post again within 30 minutes isn't counted twice: logged-in users are
+     * checked in the database, visitors by network address ([visitorAddress], see [VisitorViews]).
+     */
+    suspend fun recordView(viewerId: String?, postId: String, visitorAddress: String): ServiceResult<Unit> = with(supabase) {
         if (!isUuid(postId)) return POST_NOT_FOUND
-        if (viewerId != null) {
+        if (viewerId == null) {
+            if (!visitorViews.shouldCount(visitorAddress, postId)) return ServiceResult.Ok(Unit, HttpStatusCode.NoContent)
+        } else {
             val since = Instant.now().minus(VIEW_DEDUP_MINUTES, ChronoUnit.MINUTES).toString()
             val recent = count("post_views", "post_id" to "eq.$postId", "viewer_id" to "eq.$viewerId", "viewed_at" to "gte.$since")
             if (recent != null && recent > 0) return ServiceResult.Ok(Unit, HttpStatusCode.NoContent)
@@ -182,9 +190,20 @@ class InteractionsService(private val supabase: SupabaseClient) {
 
     // --- Dashboard ---
 
-    /** Views (total and per day), comments, likes, dislikes and the star histogram of one post. */
-    suspend fun postStats(postId: String): ServiceResult<PostStats> = with(supabase) {
+    /**
+     * Views (total and per day), comments, likes, dislikes and the star histogram of one post.
+     * Only the post's author can see them (it's their dashboard).
+     */
+    suspend fun postStats(userId: String, postId: String): ServiceResult<PostStats> = with(supabase) {
         if (!isUuid(postId)) return POST_NOT_FOUND
+        val lookup = http.get("$restUrl/posts") {
+            asService()
+            parameter("select", "author_id")
+            parameter("id", "eq.$postId")
+        }
+        if (!lookup.status.isSuccess()) return upstreamError(lookup)
+        val author = lookup.body<List<AuthorIdRow>>().firstOrNull() ?: return POST_NOT_FOUND
+        if (author.authorId != userId) return ServiceResult.Fail(HttpStatusCode.Forbidden, "Only the author can see a post's statistics")
         val post = "post_id" to "eq.$postId"
         val since = LocalDate.now(ZoneOffset.UTC).minusDays(STATS_DAYS - 1L).atStartOfDay().toInstant(ZoneOffset.UTC).toString()
 
