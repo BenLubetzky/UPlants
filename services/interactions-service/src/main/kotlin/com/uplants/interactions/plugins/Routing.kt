@@ -15,6 +15,7 @@ import com.uplants.interactions.service.validateStars
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
+import io.ktor.server.plugins.origin
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.delete
@@ -80,10 +81,15 @@ fun Application.configureRouting(service: InteractionsService, auth: AuthVerifie
                 }
 
                 // Views: visitors too; the token is optional
-                post("/views") { call.respondResult(service.recordView(call.optionalUser(auth), call.postId)) }
+                post("/views") {
+                    call.respondResult(service.recordView(call.optionalUser(auth), call.postId, call.request.origin.remoteAddress))
+                }
 
-                // Dashboard
-                get("/stats") { call.respondResult(service.postStats(call.postId)) }
+                // Dashboard: only the post's author
+                get("/stats") {
+                    val userId = call.requireUser(auth) ?: return@get
+                    call.respondResult(service.postStats(userId, call.postId))
+                }
             }
 
             delete("/comments/{commentId}") {

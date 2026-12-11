@@ -25,10 +25,12 @@ All paths start with `/api/interactions`. **Login** = header `Authorization: Bea
 | `DELETE` | `/posts/{postId}/rating` | yes | — | Remove your rating → `204` |
 | `GET` | `/posts/{postId}/me` | yes | — | Your own like/dislike and stars, to highlight the buttons |
 | `POST` | `/posts/{postId}/views` | optional | — | Count a view. Call once when the post is opened → `204` |
-| `GET` | `/posts/{postId}/stats` | no | — | Dashboard numbers for one post |
+| `GET` | `/posts/{postId}/stats` | yes, author | — | Dashboard numbers for one of your posts (`403` for someone else's) |
 | `GET` | `/health` | no | — | `{"status": "ok", "service": "interactions-service"}` |
 
-Views: visitors can send views too. A logged-in user opening the same post again within 30 minutes isn't counted twice.
+Views: visitors can send views too. Opening the same post again within 30 minutes isn't counted twice: logged-in users
+are checked in the database, visitors by network address (kept in memory, `service/VisitorViews.kt`), so reopening a
+post can't inflate its views. Several visitors on the same network count as one view per post per 30 minutes.
 
 ### Responses
 
@@ -88,7 +90,7 @@ Every error is `{"error": "message"}`.
 |---|---|
 | `400` | Invalid body or parameters (the message says what) |
 | `401` | No token, or the token expired: log in again |
-| `403` | Deleting someone else's comment |
+| `403` | Deleting someone else's comment, or asking for the statistics of someone else's post |
 | `404` | Post or comment not found |
 | `502` | Supabase answered with an error |
 | `503` | Supabase can't be reached: disable the buttons and show a "try again later" message |
