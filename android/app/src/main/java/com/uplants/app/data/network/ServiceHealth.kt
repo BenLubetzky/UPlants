@@ -10,7 +10,7 @@ import java.io.IOException
 
 /** The microservices, by the port they run on (see [ServiceUrls]). */
 enum class Service(val port: Int) {
-    USERS(8080), CONTENT(8081), INTERACTIONS(8082), FAVORITES(8083), MESSAGING(8084);
+    USERS(8080), CONTENT(8081), INTERACTIONS(8082), FAVORITES(8083), MESSAGING(8084), NOTIFICATIONS(8085);
 
     companion object {
         fun ofPort(port: Int): Service? = entries.firstOrNull { it.port == port }

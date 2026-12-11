@@ -27,7 +27,7 @@ uplants.apiHost=http://10.0.2.2     # emulator -> your PC; on a phone use your P
 ```
 
 The app adds each service's port itself ([`data/network/ServiceUrls.kt`](app/src/main/java/com/uplants/app/data/network/ServiceUrls.kt)):
-users 8080, content 8081, interactions 8082, favorites 8083, messaging 8084.
+users 8080, content 8081, interactions 8082, favorites 8083, messaging 8084, notifications 8085.
 After changing `gradle.properties`, sync Gradle (elephant icon) and run again.
 
 How requests work ([`AppContainer.kt`](app/src/main/java/com/uplants/app/AppContainer.kt)):
@@ -56,7 +56,7 @@ app/src/main/java/com/uplants/app/
 │   ├── messaging/    # messaging-service: inbox, chat, share a post, unread count
 │   ├── users/        # users-service: search, profiles, follows, interests
 │   ├── device/       # GPS (LocationReader), sensors (SensorReader), microphone (AudioRecorder), local files
-│   └── notifications/ # ActivityChecker, ActivityCheckWorker (WorkManager), Notifier, deep links
+│   └── notifications/ # notifications-service, ActivityChecker, ActivityCheckWorker (WorkManager), Notifier, deep links
 └── ui/
     ├── UPlantsApp.kt, AppViewModel.kt   # auth screens, or the main app once logged in / guest
     ├── main/         # MainScreen: bottom navigation + NavHost
@@ -69,6 +69,7 @@ app/src/main/java/com/uplants/app/
     ├── search/       # SearchScreen: posts and people
     ├── lists/        # MyListsScreen, ListDetailScreen
     ├── messages/     # InboxScreen, ChatScreen (polls for new messages every 5 s while open)
+    ├── notifications/ # NotificationsScreen: everything notifications-service has for you
     ├── dashboard/    # DashboardScreen, PostStatsScreen, Canvas charts
     ├── account/      # the Profile tab for visitors (log-in prompt)
     ├── common/       # PostCard, UserRow, MediaPlayer, Paginator, avatars, stars, loading/error states, UiText
@@ -93,12 +94,17 @@ Charts are drawn with Compose `Canvas`, no chart library. If interactions-servic
 
 ## Notifications
 
-There is no notifications-service yet, so the app works out what's new itself (`data/notifications/ActivityChecker`),
-comparing with what it saw last time (kept in DataStore): new messages, new followers, new posts by people you follow,
-and new likes / comments on your posts. A WorkManager job (`ActivityCheckWorker`) runs it every 15 minutes, even with the
-app closed, and once more whenever the app comes to the foreground. The first check after logging in only records
-the current state. Tapping a notification opens the chat, profile or post it's about. Android 13+ asks for permission
-after login. When a notifications-service exists, only `ActivityChecker` needs to change.
+The database creates the notifications (triggers: new posts by people you follow, comments, likes, ratings, new
+followers, messages, shared posts) and [notifications-service](../services/notifications-service/README.md) serves them.
+
+- **System notifications**: a WorkManager job (`ActivityCheckWorker`) runs `data/notifications/ActivityChecker` every
+  15 minutes, even with the app closed, and once more whenever the app comes to the foreground. It asks for unread
+  notifications newer than the last one it announced (kept in DataStore) and shows up to 5; messages from the same
+  person collapse into one. The first check after logging in only records the newest id, so nothing old is announced.
+- **In the app**: the bell on the feed shows the unread count and opens the notifications screen
+  (`ui/notifications/`); tapping one marks it read and opens the post, profile or chat it's about.
+
+Tapping a system notification opens the same screen. Android 13+ asks for permission after login.
 
 Testing tip: the 15-minute job can't be forced early (WorkManager refuses); put the app in the background, cause
 some activity with another account, then bring the app back to the foreground to run a check.

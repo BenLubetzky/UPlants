@@ -68,7 +68,7 @@ Counters on `posts` (likes, comments, views, shares, ratings) are updated by tri
 
 ## Proposed ownership by service
 
-> **Built:** `users-service`, `content-service`, `interactions-service`, `favorites-service` and `messaging-service`. `notifications-service` (push notifications) is future work; for now the app detects new activity itself.
+> All six services are built. `device_tokens` is reserved for push notifications (future work).
 
 Each microservice owns its tables and is the only one that writes to them:
 

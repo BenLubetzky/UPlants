@@ -12,6 +12,7 @@ object ServiceUrls {
     val interactions = url(8082)
     val favorites = url(8083)
     val messaging = url(8084)
+    val notifications = url(8085)
 
     private fun url(port: Int) = "${BuildConfig.API_HOST}:$port/"
 }

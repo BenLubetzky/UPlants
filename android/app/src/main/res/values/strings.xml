@@ -281,6 +281,10 @@
     <!-- Notifications -->
     <string name="notification_channel">Activity</string>
     <string name="notification_channel_description">New messages, followers, posts from people you follow and activity on your posts</string>
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_empty">No notifications yet. Likes, comments, new followers and messages will show up here.</string>
+    <string name="notifications_mark_all_read">Mark all as read</string>
+    <string name="notifications_unread">Unread</string>
 
     <!-- Offline, connectivity and service status -->
     <string name="banner_offline">You\'re offline. Showing saved content; posting, comments and messages wait until you\'re back online.</string>
@@ -291,6 +295,7 @@
     <string name="service_interactions">comments and ratings</string>
     <string name="service_favorites">lists</string>
     <string name="service_messaging">messages</string>
+    <string name="service_notifications">notifications</string>
     <string name="saved_content">Saved content from %1$s</string>
     <string name="offline_action">You\'re offline. Try again when you\'re connected.</string>
     <string name="comment_offline_hint">Offline: comments need a connection</string>

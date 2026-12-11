@@ -9,6 +9,7 @@ import com.uplants.app.data.content.ContentRepository
 import com.uplants.app.data.content.PostFilter
 import com.uplants.app.data.content.PostSort
 import com.uplants.app.data.messaging.MessagingRepository
+import com.uplants.app.data.notifications.NotificationsRepository
 import com.uplants.app.data.model.Category
 import com.uplants.app.data.model.Post
 import com.uplants.app.data.model.PostPage
@@ -45,6 +46,7 @@ data class FeedUiState(
     val personalized: Boolean? = null,
     /** Unread messages, for the badge on the inbox button. */
     val unreadMessages: Int = 0,
+    val unreadNotifications: Int = 0,
     /** When the shown posts were saved, if they come from the offline cache (requirement 22). */
     val savedAt: Long? = null,
 )
@@ -56,6 +58,7 @@ data class FeedUiState(
 class FeedViewModel(
     private val content: ContentRepository,
     private val messaging: MessagingRepository,
+    private val notifications: NotificationsRepository,
     isLoggedIn: Boolean,
 ) : ViewModel() {
 
@@ -88,11 +91,14 @@ class FeedViewModel(
         refreshUnread()
     }
 
-    /** Called whenever the feed is shown, e.g. back from a chat. */
+    /** Called whenever the feed is shown, e.g. back from a chat or the notifications. */
     fun refreshUnread() {
         if (!_uiState.value.isLoggedIn) return
         viewModelScope.launch {
             messaging.unreadCount().onSuccess { n -> _uiState.update { it.copy(unreadMessages = n) } }
+        }
+        viewModelScope.launch {
+            notifications.unreadCount().onSuccess { n -> _uiState.update { it.copy(unreadNotifications = n) } }
         }
     }
 
@@ -190,7 +196,7 @@ class FeedViewModel(
         const val PAGE_SIZE = 20
 
         fun factory(isLoggedIn: Boolean) = viewModelFactory {
-            initializer { FeedViewModel(appContainer.contentRepository, appContainer.messagingRepository, isLoggedIn) }
+            initializer { FeedViewModel(appContainer.contentRepository, appContainer.messagingRepository, appContainer.notificationsRepository, isLoggedIn) }
         }
     }
 }

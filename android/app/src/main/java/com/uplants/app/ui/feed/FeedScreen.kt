@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
@@ -71,6 +72,7 @@ fun FeedScreen(
     onOpenProfile: (String) -> Unit,
     onPickInterests: () -> Unit,
     onOpenInbox: () -> Unit,
+    onOpenNotifications: () -> Unit,
     deletedPostId: String?,
     onDeletedPostHandled: () -> Unit,
     refreshRequested: Boolean,
@@ -117,6 +119,7 @@ fun FeedScreen(
         onOpenProfile = onOpenProfile,
         onPickInterests = onPickInterests,
         onOpenInbox = onOpenInbox,
+        onOpenNotifications = onOpenNotifications,
     )
 }
 
@@ -135,6 +138,7 @@ fun FeedContent(
     onOpenProfile: (String) -> Unit,
     onPickInterests: () -> Unit,
     onOpenInbox: () -> Unit,
+    onOpenNotifications: () -> Unit,
 ) {
     Scaffold(
         // The bottom navigation bar (MainScreen) already handles the bottom inset.
@@ -150,6 +154,11 @@ fun FeedContent(
                 },
                 actions = {
                     if (state.isLoggedIn) {
+                        IconButton(onClick = onOpenNotifications) {
+                            BadgedBox(badge = { if (state.unreadNotifications > 0) Badge { Text(badgeText(state.unreadNotifications)) } }) {
+                                Icon(Icons.Filled.Notifications, stringResource(R.string.notifications_title))
+                            }
+                        }
                         IconButton(onClick = onOpenInbox) {
                             BadgedBox(badge = { if (state.unreadMessages > 0) Badge { Text(state.unreadMessages.toString()) } }) {
                                 Icon(Icons.AutoMirrored.Filled.Chat, stringResource(R.string.messages_title))
@@ -318,3 +327,6 @@ private fun SortChip(sort: PostSort, onSortSelected: (PostSort) -> Unit) {
         }
     }
 }
+
+/** "99+" past 99, so the badge stays small. */
+internal fun badgeText(count: Int): String = if (count > 99) "99+" else count.toString()
