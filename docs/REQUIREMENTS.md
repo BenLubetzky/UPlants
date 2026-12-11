@@ -32,7 +32,7 @@ Last updated: 2026-12-11 (all requirements implemented, demo video ready)
 | 18 | Recordings use device hardware (GPS, accelerometer, camera) | ✅ | `latitude`, `longitude`, `location_name`, `sensor_data`, `media_url` | [`content-service`](../services/content-service/README.md) ✅ stores GPS + `sensor_data`; `live` requires GPS | `ui/publish/` + `data/device/`: camera (system camera app), microphone, GPS with place name, accelerometer / gyroscope / light / pressure snapshot |
 | 19 | History of own contents + statistics dashboard | ✅ | `posts` by author, `post_views.viewed_at`, `ratings.stars` | `content-service` ✅ `?author=` (history) · [`interactions-service`](../services/interactions-service/README.md) ✅ `GET /stats` (views per day, rating histogram) | `ui/dashboard/` totals, views per day (30 days), rating histogram, post history and per-post statistics |
 | 20 | Social tools: follow, like, rate, messaging | ✅ | `follows`, `reactions`, `ratings`, `messages` | [`interactions-service`](../services/interactions-service/README.md) ✅ likes, ratings · [`users-service`](../services/users-service/README.md) ✅ follow · [`messaging-service`](../services/messaging-service/README.md) ✅ messages, inbox, unread count | `ui/profile/` follow / unfollow, followers / following · `ui/post/` like, rate, share · `ui/messages/` inbox, chat, unread badge |
-| 21 | Notifications (e.g. new contents) | ✅ | `notifications`, `device_tokens` | Database triggers ✅ create them (008); a dedicated `notifications-service` with push is future work | `data/notifications/`: WorkManager job every 15 min + on app start detects new messages, followers, posts by people you follow, likes / comments; system notifications open the right screen |
+| 21 | Notifications (e.g. new contents) | ✅ | `notifications`, `device_tokens` | Database triggers ✅ create them (008) · [`notifications-service`](../services/notifications-service/README.md) ✅ list, unread count, mark read | `data/notifications/`: WorkManager job every 15 min + on app start asks notifications-service for new ones and shows system notifications that open the right screen · `ui/notifications/`: bell with unread count on the feed, notifications screen |
 
 ### Optional
 
@@ -47,13 +47,13 @@ Last updated: 2026-12-11 (all requirements implemented, demo video ready)
 
 | # | Requirement | Status | Where |
 |---|---|---|---|
-| I1 | Each service has its own design, data model and interface | ✅ | `users-service`, `content-service`, `interactions-service`, `favorites-service`, `messaging-service`. Table ownership per service: [database/README.md](../database/README.md#proposed-ownership-by-service) |
-| I2 | Services are independent web services | ✅ | `users-service`, `content-service`, `interactions-service`, `favorites-service`, `messaging-service` (Kotlin / Ktor) |
-| I3 | Data accessible through REST APIs (at least one per service) | ✅ | `users-service`: `/api/users/*` · `content-service`: `/api/content/*` · `interactions-service`: `/api/interactions/*` · `favorites-service`: `/api/favorites/*` · `messaging-service`: `/api/messages/*` |
+| I1 | Each service has its own design, data model and interface | ✅ | `users-service`, `content-service`, `interactions-service`, `favorites-service`, `messaging-service`, `notifications-service`. Table ownership per service: [database/README.md](../database/README.md#proposed-ownership-by-service) |
+| I2 | Services are independent web services | ✅ | `users-service`, `content-service`, `interactions-service`, `favorites-service`, `messaging-service`, `notifications-service` (Kotlin / Ktor) |
+| I3 | Data accessible through REST APIs (at least one per service) | ✅ | `users-service`: `/api/users/*` · `content-service`: `/api/content/*` · `interactions-service`: `/api/interactions/*` · `favorites-service`: `/api/favorites/*` · `messaging-service`: `/api/messages/*` · `notifications-service`: `/api/notifications/*` |
 | I4 | Each service runs in its own Docker container(s) | ✅ | One Dockerfile per service in `services/*/` |
-| I5 | Services integrated with Docker Compose | ✅ | Root `docker-compose.yml`: `users-service` (8080), `content-service` (8081), `interactions-service` (8082), `favorites-service` (8083), `messaging-service` (8084) |
+| I5 | Services integrated with Docker Compose | ✅ | Root `docker-compose.yml`: `users-service` (8080), `content-service` (8081), `interactions-service` (8082), `favorites-service` (8083), `messaging-service` (8084), `notifications-service` (8085) |
 | I6 | Services designed for graceful degradation | ✅ | Every service answers 503 when Supabase is unreachable |
-| I7 | MVVM in each app module | ✅ | Auth, feed, post detail, publish, profile, search, lists, messages and dashboard follow it (`ViewModel` + `StateFlow<UiState>` + screen) |
+| I7 | MVVM in each app module | ✅ | Auth, feed, post detail, publish, profile, search, lists, messages, notifications and dashboard follow it (`ViewModel` + `StateFlow<UiState>` + screen) |
 
 ## Deliverables
 
@@ -66,5 +66,5 @@ Last updated: 2026-12-11 (all requirements implemented, demo video ready)
 ## Known issues
 
 - `content-service` full-text search (`q=`) covers title, description and species, not tags (use `tag=`).
-- Notifications are local: the app checks for new activity every 15 minutes (WorkManager) instead of receiving push
-  notifications. The `notifications` table filled by the triggers is kept for a future `notifications-service`.
+- Notifications are not push: the app asks notifications-service every 15 minutes (WorkManager), so with the app
+  closed a notification can take up to 15 minutes. `device_tokens` is ready for push (e.g. Firebase Cloud Messaging).

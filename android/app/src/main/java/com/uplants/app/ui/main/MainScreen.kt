@@ -63,6 +63,8 @@ import com.uplants.app.ui.messages.InboxScreen
 import com.uplants.app.ui.navigation.AccountRoute
 import com.uplants.app.ui.navigation.ChatRoute
 import com.uplants.app.ui.navigation.InboxRoute
+import com.uplants.app.ui.navigation.NotificationsRoute
+import com.uplants.app.ui.notifications.NotificationsScreen
 import com.uplants.app.ui.navigation.ListDetailRoute
 import com.uplants.app.ui.navigation.MyListsRoute
 import com.uplants.app.ui.navigation.DELETED_POST_ID_KEY
@@ -127,6 +129,14 @@ fun MainScreen(username: String?, userId: String?, onSignOut: () -> Unit) {
     val openInbox: () -> Unit = { navController.navigate(InboxRoute) }
     val openChat: (String, String) -> Unit = { id, name -> navController.navigate(ChatRoute(id, name)) }
     val openDashboard: () -> Unit = { navController.navigate(DashboardRoute) }
+    val openNotifications: () -> Unit = { navController.navigate(NotificationsRoute) }
+    val openLink: (DeepLink) -> Unit = { link ->
+        when (link) {
+            is DeepLink.Post -> openPost(link.postId)
+            is DeepLink.Chat -> openChat(link.userId, link.name)
+            is DeepLink.Profile -> openProfile(link.userId)
+        }
+    }
     val networkStatus by container.networkMonitor.status.collectAsStateWithLifecycle()
     val servicesDown by container.serviceHealth.down.collectAsStateWithLifecycle()
 
@@ -137,11 +147,7 @@ fun MainScreen(username: String?, userId: String?, onSignOut: () -> Unit) {
         val link = pendingLink ?: return@LaunchedEffect
         container.pendingDeepLink.value = null
         if (!isLoggedIn) return@LaunchedEffect
-        when (link) {
-            is DeepLink.Post -> openPost(link.postId)
-            is DeepLink.Chat -> openChat(link.userId, link.name)
-            is DeepLink.Profile -> openProfile(link.userId)
-        }
+        openLink(link)
     }
 
     // Android 13+: ask once for permission to show notifications.
@@ -190,6 +196,7 @@ fun MainScreen(username: String?, userId: String?, onSignOut: () -> Unit) {
                       onOpenProfile = openProfile,
                       onPickInterests = openInterests,
                       onOpenInbox = openInbox,
+                      onOpenNotifications = openNotifications,
                       deletedPostId = changes.deleted,
                       onDeletedPostHandled = { entry.savedStateHandle[DELETED_POST_ID_KEY] = null },
                       refreshRequested = needsRefresh,
@@ -292,6 +299,9 @@ fun MainScreen(username: String?, userId: String?, onSignOut: () -> Unit) {
                       onOpenPost = openPost,
                       onOpenProfile = openProfile,
                   )
+              }
+              composable<NotificationsRoute> {
+                  NotificationsScreen(onBack = { navController.popBackStack() }, onOpenLink = openLink)
               }
               composable<InboxRoute> {
                   InboxScreen(onBack = { navController.popBackStack() }, onOpenChat = openChat)

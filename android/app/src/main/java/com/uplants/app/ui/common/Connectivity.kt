@@ -60,6 +60,7 @@ fun serviceLabel(service: Service): String = stringResource(
         Service.INTERACTIONS -> R.string.service_interactions
         Service.FAVORITES -> R.string.service_favorites
         Service.MESSAGING -> R.string.service_messaging
+        Service.NOTIFICATIONS -> R.string.service_notifications
     }
 )
 

@@ -36,6 +36,9 @@ data class ListDetailRoute(val listId: String)
 @Serializable
 object InboxRoute
 
+@Serializable
+object NotificationsRoute
+
 /** Statistics of your own posts. */
 @Serializable
 object DashboardRoute

@@ -25,6 +25,8 @@ import com.uplants.app.data.offline.OfflineCache
 import com.uplants.app.data.notifications.ActivityChecker
 import com.uplants.app.data.notifications.DeepLink
 import com.uplants.app.data.notifications.NotificationScheduler
+import com.uplants.app.data.notifications.NotificationsApi
+import com.uplants.app.data.notifications.NotificationsRepository
 import com.uplants.app.data.notifications.Notifier
 import com.uplants.app.data.network.ServiceUrls
 import com.uplants.app.data.network.TokenAuthenticator
@@ -107,13 +109,12 @@ class AppContainer(context: Context) {
     val favoritesRepository by lazy { FavoritesRepository(service<FavoritesApi>(ServiceUrls.favorites)) }
     val messagingRepository by lazy { MessagingRepository(service<MessagingApi>(ServiceUrls.messaging)) }
     val usersRepository by lazy { UsersRepository(service<UsersApi>(ServiceUrls.users), offlineCache) }
+    val notificationsRepository by lazy { NotificationsRepository(service<NotificationsApi>(ServiceUrls.notifications)) }
 
     val device by lazy { DeviceServices(appContext) }
 
     // Notifications (requirement 21): see data/notifications.
-    val activityChecker by lazy {
-        ActivityChecker(appContext, sessions, contentRepository, usersRepository, messagingRepository)
-    }
+    val activityChecker by lazy { ActivityChecker(appContext, sessions, notificationsRepository) }
     val notifier by lazy { Notifier(appContext) }
     val notificationScheduler by lazy { NotificationScheduler(appContext) }
 

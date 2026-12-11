@@ -37,13 +37,14 @@ The services run in Docker on the developer's PC; Supabase is in the cloud. See 
 | [`services/interactions-service/`](services/interactions-service/README.md) | Comments, likes, ratings, views, post stats (Kotlin / Ktor, port 8082) |
 | [`services/favorites-service/`](services/favorites-service/README.md) | Favourite lists with custom names (Kotlin / Ktor, port 8083) |
 | [`services/messaging-service/`](services/messaging-service/README.md) | Private messages and sharing posts with other users (Kotlin / Ktor, port 8084) |
+| [`services/notifications-service/`](services/notifications-service/README.md) | Your notifications (likes, comments, follows, messages, new posts), created by database triggers (Kotlin / Ktor, port 8085) |
 | `docs/` | Assignment brief, [requirements checklist](docs/REQUIREMENTS.md) and the [deployment diagram](docs/img/deployment-flow.svg) |
 
 ## Getting started
 
 1. Copy `.env.example` to `.env` and fill in the Supabase values ([where to find them](database/README.md#keys-who-gets-what)).
    `.env` is git-ignored, so never commit it.
-2. **Backend microservices:** Run `docker-compose up --build` from the root directory to start `users-service` on `http://localhost:8080`, `content-service` on `http://localhost:8081`, `interactions-service` on `http://localhost:8082`, `favorites-service` on `http://localhost:8083` and `messaging-service` on `http://localhost:8084`.
+2. **Backend microservices:** Run `docker-compose up --build` from the root directory to start `users-service` on `http://localhost:8080`, `content-service` on `http://localhost:8081`, `interactions-service` on `http://localhost:8082`, `favorites-service` on `http://localhost:8083`, `messaging-service` on `http://localhost:8084` and `notifications-service` on `http://localhost:8085`.
 3. **Android:** in Android Studio, **File → Open** the `android/` folder (not the repo root).
-   It talks to the five services on ports 8080–8084; to try the login without a backend, switch to the fake one
+   It talks to the six services on ports 8080–8085; to try the login without a backend, switch to the fake one
    (see [`android/README.md`](android/README.md)).

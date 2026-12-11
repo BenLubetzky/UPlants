@@ -241,3 +241,30 @@ data class NewPost(
     @SerialName("location_name") val locationName: String? = null,
     @SerialName("sensor_data") val sensorData: JsonObject? = null,
 )
+
+/** One notification from notifications-service. The database creates them (comment, like, follow, message, ...). */
+@Serializable
+data class NotificationItem(
+    val id: Long,
+    /** new_post, comment, like, rating, follow, message, share */
+    val type: String,
+    @SerialName("is_read") val isRead: Boolean,
+    @SerialName("created_at") val createdAt: String,
+    /** Who did it; null if their account was deleted. */
+    val actor: UserSummary? = null,
+    val post: NotificationPost? = null,
+    val message: NotificationMessage? = null,
+)
+
+@Serializable
+data class NotificationPost(
+    val id: String,
+    val title: String,
+    @SerialName("content_type") val contentType: String,
+)
+
+@Serializable
+data class NotificationMessage(val id: String, val body: String? = null)
+
+@Serializable
+data class NotificationPage(val notifications: List<NotificationItem>, val limit: Int, val offset: Int)

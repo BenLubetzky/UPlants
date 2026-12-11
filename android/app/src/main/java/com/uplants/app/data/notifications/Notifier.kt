@@ -50,10 +50,10 @@ class Notifier(private val context: Context) {
         }
     }
 
-    private fun pendingIntentFor(link: DeepLink, requestCode: Int): PendingIntent {
+    private fun pendingIntentFor(link: DeepLink?, requestCode: Int): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            .also { DeepLinks.writeTo(it, link) }
+            .also { intent -> link?.let { DeepLinks.writeTo(intent, it) } }
         return PendingIntent.getActivity(context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
