@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** What the sign-up form shows: the fields, their errors and whether the request is running. */
 data class SignUpUiState(
     val username: String = "",
     val email: String = "",
@@ -29,6 +30,7 @@ data class SignUpUiState(
         get() = !isLoading && listOf(username, email, password, confirmPassword).all { it.isNotEmpty() }
 }
 
+/** Checks the sign-up form locally (same rules as users-service) and then registers the account. */
 class SignUpViewModel(private val authRepository: AuthRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SignUpUiState())

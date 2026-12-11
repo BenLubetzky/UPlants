@@ -37,7 +37,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -46,7 +45,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,6 +70,7 @@ import com.uplants.app.ui.common.UiText
 import com.uplants.app.ui.common.UserAvatar
 import com.uplants.app.ui.common.asString
 import com.uplants.app.ui.common.compactCount
+import com.uplants.app.ui.common.rememberMessageSnackbar
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -151,14 +150,7 @@ fun ProfileContent(
     onSignOut: () -> Unit,
     onRequestLogin: () -> Unit,
 ) {
-    val snackbar = remember { SnackbarHostState() }
-    val message = state.message?.asString()
-    LaunchedEffect(message) {
-        if (message != null) {
-            snackbar.showSnackbar(message)
-            onMessageShown()
-        }
-    }
+    val snackbar = rememberMessageSnackbar(state.message, onMessageShown)
     var editing by rememberSaveable { mutableStateOf(false) }
     var showLoginDialog by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.profileSaved) {

@@ -2,6 +2,7 @@ package com.uplants.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
+/** Brand palette: tones of green (primary), sage (secondary) and earth (tertiary); lower numbers are darker. */
 val Green10 = Color(0xFF002110)
 val Green20 = Color(0xFF00391F)
 val Green30 = Color(0xFF1B5136)

@@ -74,9 +74,10 @@ fun DashboardScreen(
         },
     ) { padding ->
         val modifier = Modifier.padding(padding)
+        val error = state.error
         when {
             state.isLoading && state.posts.isEmpty() -> LoadingBox(modifier)
-            state.error != null -> ErrorBox(state.error!!, viewModel::load, modifier)
+            error != null -> ErrorBox(error, viewModel::load, modifier)
             state.posts.isEmpty() -> EmptyBox(stringResource(R.string.dashboard_empty), modifier)
             else -> DashboardContent(state, onOpenPostStats, modifier)
         }

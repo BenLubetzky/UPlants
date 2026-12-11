@@ -31,6 +31,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -55,6 +57,7 @@ import com.uplants.app.ui.common.UserAvatar
 import com.uplants.app.ui.common.relativeTime
 import com.uplants.app.ui.theme.UPlantsTheme
 
+/** The notifications list: opening one marks it as read and goes to what it is about. */
 @Composable
 fun NotificationsScreen(
     onBack: () -> Unit,
@@ -75,6 +78,7 @@ fun NotificationsScreen(
     )
 }
 
+/** Stateless notifications screen: unread ones are highlighted and have a dot; the top bar can mark all as read. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationsContent(
@@ -119,6 +123,7 @@ fun NotificationsContent(
     }
 }
 
+/** One notification: who did it, what, on which post or message, and when. */
 @Composable
 private fun NotificationRow(item: NotificationItem, onClick: () -> Unit) {
     val unread = !item.isRead
@@ -152,8 +157,12 @@ private fun NotificationRow(item: NotificationItem, onClick: () -> Unit) {
         }
         if (unread) {
             Spacer(Modifier.width(8.dp))
+            val unreadLabel = stringResource(R.string.notifications_unread)
             Box(
-                Modifier.size(10.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
+                Modifier
+                    .size(10.dp)
+                    .background(MaterialTheme.colorScheme.primary, CircleShape)
+                    .semantics { contentDescription = unreadLabel },
             )
         }
     }

@@ -5,11 +5,8 @@ import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestBuilder
-import io.ktor.client.request.head
 import io.ktor.client.request.header
-import io.ktor.client.request.parameter
 import io.ktor.http.HttpHeaders
-import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
@@ -43,18 +40,5 @@ class SupabaseClient(
     fun HttpRequestBuilder.asService() {
         header("apikey", secretKey)
         header(HttpHeaders.Authorization, "Bearer $secretKey")
-    }
-
-    /** Number of rows in [table] matching [filters] (PostgREST filter syntax), without fetching them. */
-    suspend fun count(table: String, vararg filters: Pair<String, String>): Int? {
-        val response = http.head("$restUrl/$table") {
-            asService()
-            header("Prefer", "count=exact")
-            parameter("select", "*")
-            filters.forEach { (key, value) -> parameter(key, value) }
-        }
-        if (!response.status.isSuccess()) return null
-        // Content-Range: 0-24/57  or  */0
-        return response.headers[HttpHeaders.ContentRange]?.substringAfter('/')?.toIntOrNull()
     }
 }

@@ -22,13 +22,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -38,7 +36,9 @@ import com.uplants.app.R
 import com.uplants.app.ui.common.ErrorBox
 import com.uplants.app.ui.common.LoadingBox
 import com.uplants.app.ui.common.asString
+import com.uplants.app.ui.common.rememberMessageSnackbar
 
+/** Choose the plant categories the user likes; they shape the "For you" feed. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun InterestsScreen(
@@ -48,14 +48,7 @@ fun InterestsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state.saved) { if (state.saved) onSaved() }
-    val snackbar = remember { SnackbarHostState() }
-    val message = state.message?.asString()
-    LaunchedEffect(message) {
-        if (message != null) {
-            snackbar.showSnackbar(message)
-            viewModel.messageShown()
-        }
-    }
+    val snackbar = rememberMessageSnackbar(state.message, viewModel::messageShown)
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
@@ -65,9 +58,10 @@ fun InterestsScreen(
             )
         },
     ) { padding ->
+        val error = state.error
         when {
             state.isLoading -> LoadingBox(Modifier.padding(padding))
-            state.error != null -> ErrorBox(state.error!!, viewModel::load, Modifier.padding(padding))
+            error != null -> ErrorBox(error, viewModel::load, Modifier.padding(padding))
             else -> Column(
                 Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),

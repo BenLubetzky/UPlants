@@ -1,12 +1,10 @@
 package com.uplants.favorites.plugins
 
-import com.uplants.favorites.models.ErrorResponse
 import com.uplants.favorites.models.NewListRequest
 import com.uplants.favorites.models.UpdateListRequest
 import com.uplants.favorites.service.AuthVerifier
 import com.uplants.favorites.service.Checked
 import com.uplants.favorites.service.FavoritesService
-import com.uplants.favorites.service.ServiceResult
 import com.uplants.favorites.service.parsePage
 import com.uplants.favorites.service.validateListName
 import com.uplants.favorites.service.validateListUpdate
@@ -95,32 +93,3 @@ fun Application.configureRouting(service: FavoritesService, auth: AuthVerifier) 
 }
 
 private val ApplicationCall.listId get() = parameters["listId"]!!
-
-private fun ApplicationCall.bearerToken(): String? =
-    request.headers["Authorization"]
-        ?.takeIf { it.startsWith("Bearer ", ignoreCase = true) }
-        ?.substring(7)?.trim()
-        ?.takeIf { it.isNotEmpty() }
-
-/** The logged-in user's id, or null after answering 401. */
-private suspend fun ApplicationCall.requireUser(auth: AuthVerifier): String? {
-    val token = bearerToken()
-    if (token == null) {
-        respondError(HttpStatusCode.Unauthorized, "Log in first")
-        return null
-    }
-    val userId = auth.userIdFor(token)
-    if (userId == null) respondError(HttpStatusCode.Unauthorized, "Session expired, log in again")
-    return userId
-}
-
-/** The user's id if a valid token was sent, otherwise null (visitor). */
-private suspend fun ApplicationCall.optionalUser(auth: AuthVerifier): String? = bearerToken()?.let { auth.userIdFor(it) }
-
-private suspend inline fun <reified T : Any> ApplicationCall.respondResult(result: ServiceResult<T>) = when (result) {
-    is ServiceResult.Ok -> if (result.value is Unit) respond(result.status) else respond(result.status, result.value)
-    is ServiceResult.Fail -> respondError(result.status, result.message)
-}
-
-private suspend fun ApplicationCall.respondError(status: HttpStatusCode, message: String) =
-    respond(status, ErrorResponse(message))

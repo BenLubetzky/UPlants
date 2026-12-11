@@ -63,6 +63,7 @@ import com.uplants.app.ui.common.PagedListFooter
 import com.uplants.app.ui.common.PostSummaryRow
 import com.uplants.app.ui.common.rememberMessageSnackbar
 
+/** The user's favourite lists, with a button to create a new one. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyListsScreen(
@@ -99,9 +100,10 @@ fun MyListsScreen(
         },
     ) { padding ->
         val modifier = Modifier.padding(padding)
+        val error = state.error
         when {
             state.isLoading -> LoadingBox(modifier)
-            state.error != null -> ErrorBox(state.error!!, viewModel::load, modifier)
+            error != null -> ErrorBox(error, viewModel::load, modifier)
             state.lists.isEmpty() -> EmptyBox(stringResource(R.string.lists_empty_screen), modifier)
             else -> LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
                 items(state.lists, key = { it.id }) { list ->
@@ -116,6 +118,7 @@ fun MyListsScreen(
     }
 }
 
+/** One list in a list of lists: name, number of posts and whether it is public or private. */
 @Composable
 fun ListRow(list: FavoriteList, onClick: () -> Unit) {
     Row(
@@ -139,6 +142,7 @@ fun ListRow(list: FavoriteList, onClick: () -> Unit) {
     }
 }
 
+/** Asks for the name of a new list and whether it is public. */
 @Composable
 private fun NewListDialog(isBusy: Boolean, onCreate: (String, Boolean) -> Unit, onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
@@ -165,6 +169,7 @@ private fun NewListDialog(isBusy: Boolean, onCreate: (String, Boolean) -> Unit, 
     )
 }
 
+/** "Public" switch: public lists are shown on the owner's profile. */
 @Composable
 private fun PublicSwitchRow(isPublic: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -180,6 +185,10 @@ private fun PublicSwitchRow(isPublic: Boolean, enabled: Boolean, onChange: (Bool
     }
 }
 
+/**
+ * The posts saved in one list. The owner can rename it, make it public or private,
+ * remove posts and delete it; anyone else only sees a public list.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListDetailScreen(
@@ -225,9 +234,10 @@ fun ListDetailScreen(
         },
     ) { padding ->
         val modifier = Modifier.padding(padding)
+        val postsError = posts.error
         when {
             posts.isLoading && header == null -> LoadingBox(modifier)
-            posts.error != null && header == null -> ErrorBox(posts.error!!, viewModel::reload, modifier)
+            postsError != null && header == null -> ErrorBox(postsError, viewModel::reload, modifier)
             else -> {
                 val listState = rememberLazyListState()
                 LoadMoreWhenNearEnd(listState, viewModel::loadMore)

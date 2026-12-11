@@ -19,6 +19,7 @@ import com.uplants.app.ui.auth.PasswordField
 import com.uplants.app.ui.auth.SignUpFieldErrors
 import com.uplants.app.ui.theme.UPlantsTheme
 
+/** Creates an account; on success the user is logged in straight away. */
 @Composable
 fun SignUpScreen(
     onNavigateToLogin: () -> Unit,
@@ -36,6 +37,7 @@ fun SignUpScreen(
     )
 }
 
+/** Stateless sign-up form: username, email, password and confirmation, each with its own error. */
 @Composable
 fun SignUpContent(
     state: SignUpUiState,
