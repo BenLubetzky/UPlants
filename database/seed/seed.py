@@ -103,6 +103,9 @@ class Gen:
         self.bulk: list[str] = []
         self.seq = 0
         self.posts: list[dict] = []
+        # content; seed_more.py swaps in the second wave
+        self.photo_posts, self.text_posts, self.author_hints = PHOTO_POSTS, TEXT_POSTS, AUTHOR_HINTS
+        self.comment_pool, self.author_replies = COMMENTS, AUTHOR_REPLIES
 
     def uid(self) -> str:
         return str(uuid.UUID(int=self.r.getrandbits(128), version=4))
@@ -170,12 +173,12 @@ class Gen:
         return START + (NOW - START) * (self.r.random() ** 0.75) + timedelta(hours=self.r.randint(8, 20))
 
     def make_posts(self):
-        specs = [("photo", key, info) for key, info in self.photos.items() if key in PHOTO_POSTS]
-        specs += [("text", t[1], t) for t in TEXT_POSTS]
+        specs = [("photo", key, info) for key, info in self.photos.items() if key in self.photo_posts]
+        specs += [("text", t[1], t) for t in self.text_posts]
         for kind, key, info in specs:
             cat = info["category"] if kind == "photo" else info[0]
             t = min(self.post_time(), NOW - timedelta(hours=1))
-            author = AUTHOR_HINTS.get(key)
+            author = self.author_hints.get(key)
             if not author:
                 fans = [u for u, d in self.users.items() if cat in d["interests"]] or list(self.users)
                 author = self.pick(fans, 1)[0]
@@ -185,7 +188,7 @@ class Gen:
             row = {"id": pid, "author_id": self.ids[author], "created_at": t, "updated_at": t}
             row["category_id"] = f"__cat:{cat}"
             if kind == "photo":
-                title, desc, tags, live = PHOTO_POSTS[key]
+                title, desc, tags, live = self.photo_posts[key]
                 row |= {"content_type": "photo", "source": "live" if live else "upload", "title": title,
                         "description": desc, "plant_species": info["species"], "tags": tags,
                         "media_url": f"{BASE}/storage/v1/object/public/{BUCKET}/{self.ids[author]}/{pid}.jpg"}
@@ -226,43 +229,47 @@ class Gen:
         self.views = []
         self.likes_by_user: dict[str, list[dict]] = {u: [] for u in self.users}
         for p in self.posts:
-            age_days = (NOW - p["t"]).total_seconds() / 86400
-            audience = self.joined_before(p["t"] + timedelta(days=3), exclude=(p["author"],))
-            reach = min(1.0, 0.25 + 0.35 * p["pop"]) * min(1.0, 0.4 + age_days / 10)
-            viewers = self.pick(audience, max(1, round(len(audience) * reach)))
-            mean_h = 30 if not p["asks"] else 12
-            quality = min(1.0, 0.45 + 0.25 * p["pop"])
-            for u in viewers:
-                tv = self.later(max(p["t"], self.users[u]["joined"]), mean_h)
-                self.view(p, u, tv)
-                if self.r.random() < 0.3:
-                    self.view(p, u, self.later(tv, 48))
-                action_t = tv + timedelta(minutes=self.r.randint(1, 8))
-                if action_t > NOW:
-                    continue
-                if self.r.random() < 0.65 * quality:
-                    self.at(action_t, ins("reactions", {"post_id": p["id"], "user_id": self.ids[u], "value": 1, "created_at": action_t}))
-                    self.likes_by_user[u].append(p)
-                elif self.r.random() < 0.06:
-                    self.at(action_t, ins("reactions", {"post_id": p["id"], "user_id": self.ids[u], "value": -1, "created_at": action_t}))
-                if self.r.random() < 0.4:
-                    stars = self.r.choices([0, 1, 2, 3, 4, 5], weights=[1, 1, 3, 10, 30 * quality, 40 * quality ** 2])[0]
-                    t2 = action_t + timedelta(seconds=self.r.randint(5, 90))
-                    self.at(t2, ins("ratings", {"post_id": p["id"], "user_id": self.ids[u], "stars": stars,
-                                                "created_at": t2, "updated_at": t2}))
-            # visitors and repeat views without an account
-            for _ in range(round(p["pop"] * self.r.randint(8, 30) * min(1.0, 0.3 + age_days / 14))):
-                self.views.append((p["id"], None, self.later(p["t"], 60)))
-            self.comments(p, viewers)
+            self.interact(p, self.joined_before(p["t"] + timedelta(days=3), exclude=(p["author"],)))
+
+    def interact(self, p: dict, audience: list[str], visitors: bool = True):
+        """Views, likes, ratings and comments on post p from some of the audience (and visitors' views)."""
+        age_days = (NOW - p["t"]).total_seconds() / 86400
+        reach = min(1.0, 0.25 + 0.35 * p["pop"]) * min(1.0, 0.4 + age_days / 10)
+        viewers = self.pick(audience, max(1, round(len(audience) * reach)))
+        mean_h = 30 if not p["asks"] else 12
+        quality = min(1.0, 0.45 + 0.25 * p["pop"])
+        for u in viewers:
+            tv = self.later(max(p["t"], self.users[u]["joined"]), mean_h)
+            self.view(p, u, tv)
+            if self.r.random() < 0.3:
+                self.view(p, u, self.later(tv, 48))
+            action_t = tv + timedelta(minutes=self.r.randint(1, 8))
+            if action_t > NOW:
+                continue
+            if self.r.random() < 0.65 * quality:
+                self.at(action_t, ins("reactions", {"post_id": p["id"], "user_id": self.ids[u], "value": 1, "created_at": action_t}))
+                self.likes_by_user[u].append(p)
+            elif self.r.random() < 0.06:
+                self.at(action_t, ins("reactions", {"post_id": p["id"], "user_id": self.ids[u], "value": -1, "created_at": action_t}))
+            if self.r.random() < 0.4:
+                stars = self.r.choices([0, 1, 2, 3, 4, 5], weights=[1, 1, 3, 10, 30 * quality, 40 * quality ** 2])[0]
+                t2 = action_t + timedelta(seconds=self.r.randint(5, 90))
+                self.at(t2, ins("ratings", {"post_id": p["id"], "user_id": self.ids[u], "stars": stars,
+                                            "created_at": t2, "updated_at": t2}))
+        # visitors and repeat views without an account
+        for _ in range(0 if not visitors else round(p["pop"] * self.r.randint(8, 30) * min(1.0, 0.3 + age_days / 14))):
+            self.views.append((p["id"], None, self.later(p["t"], 60)))
+        self.comments(p, viewers)
 
     def view(self, p: dict, u: str, t: datetime):
         self.views.append((p["id"], self.ids[u], t))
 
     def comments(self, p: dict, viewers: list[str]):
         n = min(len(viewers), self.r.randint(0, 3) + round(p["pop"] * (3 if p["asks"] else 1.5)))
-        pool = COMMENTS[p["cat"]] * 2 + COMMENTS["_any"]
+        c = self.comment_pool
+        pool = c[p["cat"]] * 2 + c["_any"]
         if p["asks"]:
-            pool = COMMENTS[p["cat"]] * 3 + COMMENTS["care-tips"] + COMMENTS["_any"][10:]
+            pool = c[p["cat"]] * 3 + c["care-tips"] + c["_any"][10:]
         used = set()
         for u in self.r.sample(viewers, n):
             body = self.r.choice([c for c in pool if c not in used] or pool)
@@ -272,11 +279,12 @@ class Gen:
             if self.r.random() < 0.4 and t < NOW - timedelta(hours=1):
                 tr = self.later(t, 6)
                 self.at(tr, ins("comments", {"post_id": p["id"], "author_id": self.ids[p["author"]],
-                                             "body": self.r.choice(AUTHOR_REPLIES), "created_at": tr}))
+                                             "body": self.r.choice(self.author_replies), "created_at": tr}))
 
     # favourites
-    def make_lists(self):
-        for u, d in self.users.items():
+    def make_lists(self, users=None):
+        for u in users or list(self.users):
+            d = self.users[u]
             names = self.r.sample(LIST_NAMES, self.r.randint(1, 1 + d["weight"]))
             liked = self.likes_by_user[u]
             for name in names:

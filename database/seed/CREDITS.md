@@ -51,3 +51,36 @@ They are not part of the project's code and keep their original licences.
 | `peperomia` | Diego Delso | CC BY-SA 3.0 | [Peperomia obtusifolia, Conservatorio botánico, Fort Wayne, Indiana, Estados Unidos, 2012-11-12, DD 01.jpg](https://commons.wikimedia.org/wiki/File:Peperomia_obtusifolia,_Conservatorio_bot%C3%A1nico,_Fort_Wayne,_Indiana,_Estados_Unidos,_2012-11-12,_DD_01.jpg) |
 | `oxalis` | Didier Descouens | CC BY-SA 4.0 | [(MHNT) Oxalis triangularis - Leaves.jpg](https://commons.wikimedia.org/wiki/File:(MHNT)_Oxalis_triangularis_-_Leaves.jpg) |
 | `tradescantia` | Flocci Nivis | CC BY 4.0 | [20260317 Tradescantia zebrina 01.jpg](https://commons.wikimedia.org/wiki/File:20260317_Tradescantia_zebrina_01.jpg) |
+
+Second wave (`seed_more.py`):
+
+| Post photo | Author | Licence | Source |
+|---|---|---|---|
+| `heartleaf_philodendron` | Moheen Reeyad | CC BY-SA 4.0 | [Philodendron hederaceum, Singapore Botanic Gardens (141542).jpg](https://commons.wikimedia.org/wiki/File:Philodendron_hederaceum,_Singapore_Botanic_Gardens_(141542).jpg) |
+| `rubber_plant` | Julian Herzog (Website) | CC BY 4.0 | [Backlit ficus elastica leaf texture 2014 02.jpg](https://commons.wikimedia.org/wiki/File:Backlit_ficus_elastica_leaf_texture_2014_02.jpg) |
+| `maranta` | KATHERINE WAGNER-REISS | CC BY-SA 4.0 | [Maranta leuconeura 'Marisela'.jpg](https://commons.wikimedia.org/wiki/File:Maranta_leuconeura_%27Marisela%27.jpg) |
+| `boston_fern` | Nathaly 1106 | CC0 | [Helecho de Boston (Nephrolepis exaltata).jpg](https://commons.wikimedia.org/wiki/File:Helecho_de_Boston_(Nephrolepis_exaltata).jpg) |
+| `begonia_maculata` | Didier Descouens | CC BY-SA 4.0 | [(MHNT) Begonia maculata - young leaf.jpg](https://commons.wikimedia.org/wiki/File:(MHNT)_Begonia_maculata_-_young_leaf.jpg) |
+| `aglaonema` | H. Zell | CC BY-SA 3.0 | [Aglaonema costatum 001.JPG](https://commons.wikimedia.org/wiki/File:Aglaonema_costatum_001.JPG) |
+| `opuntia` | Zeynel Cebeci | CC BY-SA 4.0 | [Hint inciri - Indian fig - Opuntia ficus-indica 02.JPG](https://commons.wikimedia.org/wiki/File:Hint_inciri_-_Indian_fig_-_Opuntia_ficus-indica_02.JPG) |
+| `agave` | Jim Evans | CC BY-SA 4.0 | [Variegated Century Plant -- Agave americana 'Marginata'.jpg](https://commons.wikimedia.org/wiki/File:Variegated_Century_Plant_--_Agave_americana_%27Marginata%27.jpg) |
+| `burros_tail` | Paradoxurus | CC0 | [Sedum morganianum (donkey's tail).jpg](https://commons.wikimedia.org/wiki/File:Sedum_morganianum_(donkey%27s_tail).jpg) |
+| `kalanchoe` | Stan Shebs | CC BY-SA 3.0 | [Kalanchoe pumila 4.jpg](https://commons.wikimedia.org/wiki/File:Kalanchoe_pumila_4.jpg) |
+| `thyme` | Christian Ferrer | CC BY-SA 4.0 | [Eristalinus aeneus on Thymus vulgaris, Sète 03.jpg](https://commons.wikimedia.org/wiki/File:Eristalinus_aeneus_on_Thymus_vulgaris,_S%C3%A8te_03.jpg) |
+| `strawberry` | Ivar Leidus | CC BY-SA 4.0 | [Garden strawberry (Fragaria × ananassa) single2.jpg](https://commons.wikimedia.org/wiki/File:Garden_strawberry_(Fragaria_%C3%97_ananassa)_single2.jpg) |
+| `courgette` | net_efekt from Oxford, UK | CC BY 2.0 | [Cucurbita pepo Zucchini flower and plant.jpg](https://commons.wikimedia.org/wiki/File:Cucurbita_pepo_Zucchini_flower_and_plant.jpg) |
+| `kale` | Oleg Yunakov | CC BY-SA 4.0 | [Ornamental kale (Brassica oleracea).jpg](https://commons.wikimedia.org/wiki/File:Ornamental_kale_(Brassica_oleracea).jpg) |
+| `dahlia` | Dominicus Johannes Bergsma | CC BY-SA 3.0 | [Dahlia 'Bishop of Auckland.JPG](https://commons.wikimedia.org/wiki/File:Dahlia_%27Bishop_of_Auckland.JPG) |
+| `cosmos` | Wilfredo Rodríguez (Wilfredor) | CC0 | [Cosmos bipinnatus in Jardin universitaire Roger-Van den Hende, Quebec city, Quebec, Canada.jpg](https://commons.wikimedia.org/wiki/File:Cosmos_bipinnatus_in_Jardin_universitaire_Roger-Van_den_Hende,_Quebec_city,_Quebec,_Canada.jpg) |
+| `calla_lily` | Dominicus Johannes Bergsma | CC BY-SA 3.0 | [Zantedeschia aethiopica (Witte aronskelk) 01.JPG](https://commons.wikimedia.org/wiki/File:Zantedeschia_aethiopica_(Witte_aronskelk)_01.JPG) |
+| `hibiscus` | Nvineeth | CC BY-SA 3.0 | [Hibiscus petal.jpg](https://commons.wikimedia.org/wiki/File:Hibiscus_petal.jpg) |
+| `fig_tree` | Stefan Thiesen | CC BY-SA 3.0 | [Ripe fig fruit on tree (Ficus Carica) in Southern France.JPG](https://commons.wikimedia.org/wiki/File:Ripe_fig_fruit_on_tree_(Ficus_Carica)_in_Southern_France.JPG) |
+| `cherry_blossom` | Myrabella | CC BY-SA 3.0 | [Cerisier du Japon Prunus serrulata.jpg](https://commons.wikimedia.org/wiki/File:Cerisier_du_Japon_Prunus_serrulata.jpg) |
+| `cork_oak` | Plantsurfer | Public domain | [Cork oak trunk section.jpg](https://commons.wikimedia.org/wiki/File:Cork_oak_trunk_section.jpg) |
+| `jacaranda` | NorbertNagel | CC BY-SA 4.0 | [Jacaranda (Jacaranda mimosifolia) - Lisbon - Portugal.jpg](https://commons.wikimedia.org/wiki/File:Jacaranda_(Jacaranda_mimosifolia)_-_Lisbon_-_Portugal.jpg) |
+| `seedlings` | Aleksei Belta | CC BY 3.0 | [Dsc00626 Tomato Seedlings (245411639).jpeg](https://commons.wikimedia.org/wiki/File:Dsc00626_Tomato_Seedlings_(245411639).jpeg) |
+| `compost` | Michal Klajban | CC BY-SA 4.0 | [Richmond Community Garden - compost bins, Richmond, Christchurch, New Zealand.jpg](https://commons.wikimedia.org/wiki/File:Richmond_Community_Garden_-_compost_bins,_Richmond,_Christchurch,_New_Zealand.jpg) |
+| `snail` | Zachi Evenor | CC BY 2.0 | [Snail-wiki-120-Zachi-Evenor.jpg](https://commons.wikimedia.org/wiki/File:Snail-wiki-120-Zachi-Evenor.jpg) |
+| `whitefly` | Wee Hong | CC BY-SA 4.0 | [Bemisia tabaci under leaf of eggplant.jpg](https://commons.wikimedia.org/wiki/File:Bemisia_tabaci_under_leaf_of_eggplant.jpg) |
+| `bird_of_paradise` | Scott Bauer, USDA | Public domain | [Strelitzia larger.jpg](https://commons.wikimedia.org/wiki/File:Strelitzia_larger.jpg) |
+| `clivia` | Hillocks | CC BY-SA 4.0 | [Clivia miniata in Nanjie Village.jpg](https://commons.wikimedia.org/wiki/File:Clivia_miniata_in_Nanjie_Village.jpg) |
