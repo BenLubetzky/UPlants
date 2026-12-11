@@ -54,12 +54,13 @@ fun SaveToListSheet(
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.save_to_list), style = MaterialTheme.typography.titleLarge)
             state.message?.let { Text(it.asString(), color = MaterialTheme.colorScheme.error) }
+            val error = state.error
             when {
                 state.isLoading -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-                state.error != null -> Column {
-                    Text(state.error!!.asString(), color = MaterialTheme.colorScheme.error)
+                error != null -> Column {
+                    Text(error.asString(), color = MaterialTheme.colorScheme.error)
                     TextButton(onClick = viewModel::load) { Text(stringResource(R.string.retry)) }
                 }
                 state.lists.isEmpty() -> Text(stringResource(R.string.lists_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)

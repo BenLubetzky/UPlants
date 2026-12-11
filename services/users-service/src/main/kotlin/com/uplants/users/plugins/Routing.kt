@@ -1,6 +1,5 @@
 package com.uplants.users.plugins
 
-import com.uplants.users.models.ErrorResponse
 import com.uplants.users.models.InterestsRequest
 import com.uplants.users.models.LoginRequest
 import com.uplants.users.models.RefreshRequest
@@ -9,7 +8,6 @@ import com.uplants.users.models.UpdateProfileRequest
 import com.uplants.users.service.AuthVerifier
 import com.uplants.users.service.Checked
 import com.uplants.users.service.ProfilesService
-import com.uplants.users.service.ServiceResult
 import com.uplants.users.service.SupabaseAuthService
 import com.uplants.users.service.parsePage
 import com.uplants.users.service.validateInterests
@@ -109,32 +107,3 @@ fun Application.configureRouting(authService: SupabaseAuthService, profiles: Pro
 }
 
 private val ApplicationCall.userIdParam get() = parameters["id"]!!
-
-private fun ApplicationCall.bearerToken(): String? =
-    request.headers["Authorization"]
-        ?.takeIf { it.startsWith("Bearer ", ignoreCase = true) }
-        ?.substring(7)?.trim()
-        ?.takeIf { it.isNotEmpty() }
-
-/** The logged-in user's id, or null after answering 401. */
-private suspend fun ApplicationCall.requireUser(auth: AuthVerifier): String? {
-    val token = bearerToken()
-    if (token == null) {
-        respondError(HttpStatusCode.Unauthorized, "Log in first")
-        return null
-    }
-    val userId = auth.userIdFor(token)
-    if (userId == null) respondError(HttpStatusCode.Unauthorized, "Session expired, log in again")
-    return userId
-}
-
-/** The user's id if a valid token was sent, otherwise null (visitor). */
-private suspend fun ApplicationCall.optionalUser(auth: AuthVerifier): String? = bearerToken()?.let { auth.userIdFor(it) }
-
-private suspend inline fun <reified T : Any> ApplicationCall.respondResult(result: ServiceResult<T>) = when (result) {
-    is ServiceResult.Ok -> if (result.value is Unit) respond(result.status) else respond(result.status, result.value)
-    is ServiceResult.Fail -> respondError(result.status, result.message)
-}
-
-private suspend fun ApplicationCall.respondError(status: HttpStatusCode, message: String) =
-    respond(status, ErrorResponse(message))

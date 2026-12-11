@@ -77,9 +77,10 @@ fun FollowListScreen(
         },
     ) { padding ->
         val modifier = Modifier.padding(padding)
+        val error = state.error
         when {
             state.isLoading -> LoadingBox(modifier)
-            state.error != null -> ErrorBox(state.error!!, viewModel::retry, modifier)
+            error != null -> ErrorBox(error, viewModel::retry, modifier)
             state.items.isEmpty() -> EmptyBox(stringResource(if (followers) R.string.followers_empty else R.string.following_empty), modifier)
             else -> {
                 val listState = rememberLazyListState()

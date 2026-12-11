@@ -51,7 +51,6 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -80,6 +79,7 @@ import com.uplants.app.ui.common.LocalNetworkStatus
 import com.uplants.app.ui.common.asString
 import com.uplants.app.ui.common.contentTypeIcon
 import com.uplants.app.ui.common.contentTypeLabel
+import com.uplants.app.ui.common.rememberMessageSnackbar
 import java.util.Locale
 
 private val contentTypes = listOf(ContentTypes.PHOTO, ContentTypes.VIDEO, ContentTypes.AUDIO, ContentTypes.TEXT)
@@ -169,14 +169,7 @@ fun PublishContent(
     onPublish: () -> Unit,
     onErrorShown: () -> Unit,
 ) {
-    val snackbar = remember { SnackbarHostState() }
-    val error = state.error?.asString()
-    LaunchedEffect(error) {
-        if (error != null) {
-            snackbar.showSnackbar(error)
-            onErrorShown()
-        }
-    }
+    val snackbar = rememberMessageSnackbar(state.error, onErrorShown)
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar) },

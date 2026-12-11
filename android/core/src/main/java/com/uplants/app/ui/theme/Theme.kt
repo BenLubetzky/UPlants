@@ -35,6 +35,7 @@ private val DarkColors = darkColorScheme(
     tertiaryContainer = Earth30,
 )
 
+/** The app's Material 3 theme: green brand colours, light or dark following the system. */
 @Composable
 fun UPlantsTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

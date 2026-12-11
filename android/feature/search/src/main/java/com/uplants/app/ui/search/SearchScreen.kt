@@ -46,6 +46,7 @@ import com.uplants.app.ui.common.PagedState
 import com.uplants.app.ui.common.PostCard
 import com.uplants.app.ui.common.UserRow
 
+/** Search tab: full-text search of posts, or of people by name and username. */
 @Composable
 fun SearchScreen(
     onOpenPost: (String) -> Unit,
@@ -80,6 +81,7 @@ fun SearchScreen(
     )
 }
 
+/** Stateless search screen: the search field, the Posts/People tabs and the results of the selected tab. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchContent(

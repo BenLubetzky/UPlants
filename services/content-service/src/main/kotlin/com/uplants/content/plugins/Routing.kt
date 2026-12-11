@@ -1,14 +1,12 @@
 package com.uplants.content.plugins
 
 import com.uplants.content.models.CreatePostRequest
-import com.uplants.content.models.ErrorResponse
 import com.uplants.content.models.MediaUpload
 import com.uplants.content.service.AuthVerifier
 import com.uplants.content.service.Checked
 import com.uplants.content.service.ContentService
 import com.uplants.content.service.MAX_MEDIA_BYTES
 import com.uplants.content.service.parsePage
-import com.uplants.content.service.ServiceResult
 import com.uplants.content.service.parsePostQuery
 import com.uplants.content.service.validateNewPost
 import io.ktor.http.HttpStatusCode
@@ -101,26 +99,3 @@ private suspend fun ApplicationCall.readPostUpload(): Pair<String?, MediaUpload?
     }
     return metadata to media
 }
-
-/** The logged-in user's id, or null after answering 401. */
-private suspend fun ApplicationCall.requireUser(auth: AuthVerifier): String? {
-    val token = request.headers["Authorization"]
-        ?.takeIf { it.startsWith("Bearer ", ignoreCase = true) }
-        ?.substring(7)?.trim()
-        ?.takeIf { it.isNotEmpty() }
-    if (token == null) {
-        respondError(HttpStatusCode.Unauthorized, "Log in first")
-        return null
-    }
-    val userId = auth.userIdFor(token)
-    if (userId == null) respondError(HttpStatusCode.Unauthorized, "Session expired, log in again")
-    return userId
-}
-
-private suspend inline fun <reified T : Any> ApplicationCall.respondResult(result: ServiceResult<T>) = when (result) {
-    is ServiceResult.Ok -> if (result.value is Unit) respond(result.status) else respond(result.status, result.value)
-    is ServiceResult.Fail -> respondError(result.status, result.message)
-}
-
-private suspend fun ApplicationCall.respondError(status: HttpStatusCode, message: String) =
-    respond(status, ErrorResponse(message))

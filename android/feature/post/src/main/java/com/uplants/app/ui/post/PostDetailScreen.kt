@@ -51,7 +51,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -96,6 +95,7 @@ import com.uplants.app.ui.common.asString
 import com.uplants.app.ui.common.compactCount
 import com.uplants.app.ui.common.formatRating
 import com.uplants.app.ui.common.relativeTime
+import com.uplants.app.ui.common.rememberMessageSnackbar
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -158,14 +158,7 @@ fun PostDetailContent(
     onRequestLogin: () -> Unit,
     onOpenProfile: (String) -> Unit,
 ) {
-    val snackbar = remember { SnackbarHostState() }
-    val message = state.message?.asString()
-    LaunchedEffect(message) {
-        if (message != null) {
-            snackbar.showSnackbar(message)
-            onMessageShown()
-        }
-    }
+    val snackbar = rememberMessageSnackbar(state.message, onMessageShown)
 
     var showLoginDialog by rememberSaveable { mutableStateOf(false) }
     var openSheet by rememberSaveable { mutableStateOf<Sheet?>(null) }

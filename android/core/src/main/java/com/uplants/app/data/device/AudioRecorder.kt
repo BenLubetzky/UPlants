@@ -11,8 +11,6 @@ class AudioRecorder(private val context: Context) {
     private var recorder: MediaRecorder? = null
     private var output: File? = null
 
-    val isRecording: Boolean get() = recorder != null
-
     /** Starts recording; false if the microphone couldn't be opened. */
     fun start(): Boolean {
         if (recorder != null) return true

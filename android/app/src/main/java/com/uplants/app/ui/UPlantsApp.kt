@@ -25,6 +25,7 @@ internal object LoginRoute
 @Serializable
 internal object SignUpRoute
 
+/** Root of the UI: the login screens, or the app for a visitor or a logged-in user. */
 @Composable
 fun UPlantsApp(viewModel: AppViewModel = viewModel(factory = AppViewModel.Factory)) {
     val authState by viewModel.authState.collectAsStateWithLifecycle()
@@ -43,6 +44,7 @@ fun UPlantsApp(viewModel: AppViewModel = viewModel(factory = AppViewModel.Factor
     }
 }
 
+/** Login and sign-up, before the user has chosen to log in or continue as a visitor. */
 @Composable
 private fun AuthNavHost(onContinueAsGuest: () -> Unit) {
     val navController = rememberNavController()

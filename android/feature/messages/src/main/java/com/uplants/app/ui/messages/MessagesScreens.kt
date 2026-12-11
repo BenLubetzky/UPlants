@@ -70,6 +70,7 @@ import com.uplants.app.ui.common.relativeTime
 import com.uplants.app.ui.common.rememberMessageSnackbar
 import kotlinx.coroutines.delay
 
+/** Inbox: one row per person, with the last message and the number of unread ones. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InboxScreen(
@@ -88,9 +89,10 @@ fun InboxScreen(
         },
     ) { padding ->
         val modifier = Modifier.padding(padding)
+        val error = state.error
         when {
             state.isLoading -> LoadingBox(modifier)
-            state.error != null -> ErrorBox(state.error!!, viewModel::load, modifier)
+            error != null -> ErrorBox(error, viewModel::load, modifier)
             state.conversations.isEmpty() -> EmptyBox(stringResource(R.string.messages_empty), modifier)
             else -> LazyColumn(modifier.fillMaxSize()) {
                 items(state.conversations, key = { it.user.id }) { convo ->
@@ -102,6 +104,7 @@ fun InboxScreen(
     }
 }
 
+/** One conversation in the inbox; bold while it has unread messages. */
 @Composable
 private fun ConversationRow(convo: Conversation, onClick: () -> Unit) {
     val last = convo.lastMessage
@@ -138,6 +141,7 @@ private fun ConversationRow(convo: Conversation, onClick: () -> Unit) {
     }
 }
 
+/** What the inbox shows of a message: its text, or the title of the post it shares. */
 @Composable
 private fun previewText(message: Message): String {
     val post = message.sharedPost
@@ -150,6 +154,10 @@ private fun previewText(message: Message): String {
     }
 }
 
+/**
+ * A private conversation with one person. Shared posts appear as cards that open the post;
+ * a long press on one of the user's own messages deletes it. New messages are checked every few seconds.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatScreen(
@@ -186,9 +194,10 @@ fun ChatScreen(
     ) { padding ->
         Column(Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize().imePadding()) {
             Box(Modifier.weight(1f)) {
+                val error = state.error
                 when {
                     state.isLoading -> LoadingBox()
-                    state.error != null -> ErrorBox(state.error!!, viewModel::load)
+                    error != null -> ErrorBox(error, viewModel::load)
                     state.messages.isEmpty() -> EmptyBox(stringResource(R.string.chat_empty, name))
                     else -> MessageList(state, onLoadOlder = viewModel::loadOlder, onOpenPost = onOpenPost, onLongPressOwn = { toDelete = it })
                 }
@@ -233,6 +242,7 @@ fun ChatScreen(
     }
 }
 
+/** The messages, newest at the bottom (scrolls there when one arrives), with a button at the top to load older ones. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MessageList(

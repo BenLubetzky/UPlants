@@ -1,11 +1,9 @@
 package com.uplants.messaging.plugins
 
-import com.uplants.messaging.models.ErrorResponse
 import com.uplants.messaging.models.NewMessageRequest
 import com.uplants.messaging.service.AuthVerifier
 import com.uplants.messaging.service.Checked
 import com.uplants.messaging.service.MessagingService
-import com.uplants.messaging.service.ServiceResult
 import com.uplants.messaging.service.parsePage
 import com.uplants.messaging.service.validateNewMessage
 import io.ktor.http.HttpStatusCode
@@ -69,26 +67,3 @@ fun Application.configureRouting(service: MessagingService, auth: AuthVerifier) 
 }
 
 private val ApplicationCall.otherUser get() = parameters["userId"]!!
-
-/** The logged-in user's id, or null after answering 401. */
-private suspend fun ApplicationCall.requireUser(auth: AuthVerifier): String? {
-    val token = request.headers["Authorization"]
-        ?.takeIf { it.startsWith("Bearer ", ignoreCase = true) }
-        ?.substring(7)?.trim()
-        ?.takeIf { it.isNotEmpty() }
-    if (token == null) {
-        respondError(HttpStatusCode.Unauthorized, "Log in first")
-        return null
-    }
-    val userId = auth.userIdFor(token)
-    if (userId == null) respondError(HttpStatusCode.Unauthorized, "Session expired, log in again")
-    return userId
-}
-
-private suspend inline fun <reified T : Any> ApplicationCall.respondResult(result: ServiceResult<T>) = when (result) {
-    is ServiceResult.Ok -> if (result.value is Unit) respond(result.status) else respond(result.status, result.value)
-    is ServiceResult.Fail -> respondError(result.status, result.message)
-}
-
-private suspend fun ApplicationCall.respondError(status: HttpStatusCode, message: String) =
-    respond(status, ErrorResponse(message))

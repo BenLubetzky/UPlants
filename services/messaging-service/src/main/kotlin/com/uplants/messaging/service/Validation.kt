@@ -1,13 +1,9 @@
 package com.uplants.messaging.service
 
-import com.uplants.messaging.models.Conversation
-import com.uplants.messaging.models.MessageDto
 import com.uplants.messaging.models.MessageInsert
 import com.uplants.messaging.models.NewMessageRequest
-import java.time.Instant
-import java.time.OffsetDateTime
 
-/** Input checks and inbox grouping with no I/O, so they're easy to unit test. */
+/** Input checks with no I/O, so they're easy to unit test. */
 
 sealed interface Checked<out T> {
     data class Valid<T>(val value: T) : Checked<T>
@@ -38,33 +34,3 @@ fun validateNewMessage(senderId: String, request: NewMessageRequest): Checked<Me
     if (body == null && post == null) return Checked.Invalid("Send a body, a shared_post_id, or both")
     return Checked.Valid(MessageInsert(senderId, request.recipientId, body, post))
 }
-
-/** The PostgREST `or=(...)` filter for the messages between two users, in both directions. */
-fun threadFilter(me: String, other: String) =
-    "(and(sender_id.eq.$me,recipient_id.eq.$other),and(sender_id.eq.$other,recipient_id.eq.$me))"
-
-/**
- * Groups [messages] (any order) into one conversation per person, newest conversation first.
- * Messages without the other person's profile embedded are skipped.
- */
-fun groupConversations(me: String, messages: List<MessageDto>): List<Conversation> =
-    messages
-        .groupBy { if (it.senderId == me) it.recipientId else it.senderId }
-        .mapNotNull { (_, thread) ->
-            val latest = thread.maxBy { instantOf(it.createdAt) }
-            val other = if (latest.senderId == me) latest.recipient else latest.sender
-            other?.let {
-                Conversation(
-                    user = it,
-                    lastMessage = latest,
-                    unreadCount = thread.count { m -> m.recipientId == me && m.readAt == null },
-                )
-            }
-        }
-        .sortedByDescending { instantOf(it.lastMessage.createdAt) }
-
-private fun instantOf(timestamp: String): Instant =
-    runCatching { OffsetDateTime.parse(timestamp).toInstant() }.getOrDefault(Instant.EPOCH)
-
-/** Messages read to build the inbox (the newest ones). */
-const val INBOX_MESSAGES = 500
