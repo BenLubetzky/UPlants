@@ -1,12 +1,14 @@
 """Download freely licensed plant photos from Wikimedia Commons for the demo data.
 
 Usage:  python3 fetch_photos.py <out_dir> [key ...]   (keys: re-fetch only those)
+        python3 fetch_photos.py <out_dir> --more       (the second wave, for seed_more.py)
 
 Writes <out_dir>/<key>.jpg (1280 px wide) and <out_dir>/photos.json with the credits
 (author, licence, source page) that CREDITS.md is generated from.
 """
 import html
 import json
+import os
 import re
 import sys
 import time
@@ -105,14 +107,14 @@ def find(term: str) -> dict | None:
     return None
 
 
-def main(out_dir: str, only: list[str]) -> None:
+def main(out_dir: str, only: list[str], photos: list = PHOTOS) -> None:
     """With keys in `only`, re-fetch just those and keep the rest of photos.json."""
     try:
         with open(f"{out_dir}/photos.json") as f:
             kept = {m["key"]: m for m in json.load(f)} if only else {}
     except FileNotFoundError:
         kept = {}
-    for key, slug, species, term in PHOTOS:
+    for key, slug, species, term in photos:
         if only and key not in only:
             continue
         hit = find(term)
@@ -125,9 +127,16 @@ def main(out_dir: str, only: list[str]) -> None:
         print(f"ok {key}: {hit['title']} [{hit['licence']}]")
         time.sleep(0.5)
     with open(f"{out_dir}/photos.json", "w") as f:
-        order = [k for k, *_ in PHOTOS]
+        order = [k for k, *_ in photos]
         json.dump(sorted(kept.values(), key=lambda m: order.index(m["key"])), f, indent=2, ensure_ascii=False)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2:])
+    args = sys.argv[2:]
+    if "--more" in args:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from seed_content_more import PHOTOS_MORE
+        args.remove("--more")
+        main(sys.argv[1], args, PHOTOS_MORE)
+    else:
+        main(sys.argv[1], args)
