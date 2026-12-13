@@ -42,6 +42,8 @@ The services run in Docker on the developer's PC; Supabase is in the cloud. See 
 
 ## Getting started
 
+**Full step-by-step guide (database, services, demo data, app): [`SETUP.md`](SETUP.md).**
+
 1. Copy `.env.example` to `.env` and fill in the Supabase values ([where to find them](database/README.md#keys-who-gets-what)).
    `.env` is git-ignored, so never commit it.
 2. **Backend microservices:** Run `docker-compose up --build` from the root directory to start `users-service` on `http://localhost:8080`, `content-service` on `http://localhost:8081`, `interactions-service` on `http://localhost:8082`, `favorites-service` on `http://localhost:8083`, `messaging-service` on `http://localhost:8084` and `notifications-service` on `http://localhost:8085`.
