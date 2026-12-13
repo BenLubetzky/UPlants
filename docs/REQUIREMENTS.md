@@ -6,7 +6,7 @@ Update this file (and the summary table in the [README](../README.md#status)) wh
 **Status:** ✅ done · 🟡 partial (e.g. server ready, app screen missing) · ❌ not started
 **Deadline:** 15 December 2026 (report + GitHub link + demo video)
 
-Last updated: 2026-12-11 (all requirements implemented, demo video ready)
+Last updated: 2026-12-13 (all requirements implemented, report and demo video ready)
 
 ## Application requirements
 
@@ -59,7 +59,7 @@ Last updated: 2026-12-11 (all requirements implemented, demo video ready)
 
 | Item | Status |
 |---|---|
-| Written report (module design, data model, APIs, interface) | 🟡 Word/PDF report (Portuguese), kept outside the repo: architecture and data-model diagrams and app screenshots added; final review pending |
+| Written report (module design, data model, APIs, interface) | ✅ Final Word/PDF report (Portuguese), delivered separately, kept outside the repo |
 | Code on GitHub | ✅ This repository |
 | Demo video | ✅ Ready |
 
