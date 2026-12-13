@@ -19,3 +19,6 @@ local.properties
 /report*.pdf
 *.pptx
 ~$*.pptx
+
+# Demo video recording scripts and output (the video is delivered separately)
+demo-video/
