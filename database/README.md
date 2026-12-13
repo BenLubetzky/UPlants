@@ -1,7 +1,8 @@
 # UPlants – database (Supabase)
 
 `database.sql` is the schema exported from Supabase, kept for reference only (it isn't runnable).
-`migrations/` holds the changes that make it ready for the services. Run them in order.
+`migrations/000_schema.sql` is the runnable version (a `pg_dump` of the live database); the other files in `migrations/`
+add what the services need. On a new project run them all in order. Full setup: [`../SETUP.md`](../SETUP.md).
 
 ## Data model
 
@@ -87,6 +88,7 @@ Supabase dashboard → **SQL Editor** → paste each file, in order → **Run**:
 
 | File | What it does |
 |---|---|
+| `000_schema.sql` | Creates the tables, enum types, functions, triggers, indexes and policies in `public` (run once, on an empty project) |
 | `001_constraints_and_indexes.sql` | `ON DELETE CASCADE` / `SET NULL` on every foreign key, no self-follow / self-message, case-insensitive unique usernames, search & feed indexes, auto `updated_at` |
 | `002_auth_profiles.sql` | Sign-up creates the `profiles` row automatically; `email_for_username()` lets the users-service log in by username |
 | `003_post_counters.sql` | Triggers keep `like_count`, `dislike_count`, `comment_count`, `view_count`, `share_count`, `rating_count`, `rating_avg` in sync |
@@ -97,7 +99,7 @@ Supabase dashboard → **SQL Editor** → paste each file, in order → **Run**:
 | `008_dedupe_triggers_and_notifications.sql` | Drops older duplicate counter triggers (counts were doubled), keeps the notification triggers in the repo, recounts everything |
 | `009_dedupe_categories.sql` | Keeps only the 8 categories from 006 (older near-duplicates created in the dashboard are removed) |
 
-Every file is safe to run again. If one fails, fix the cause and re-run that file.
+Every file from `001` on is safe to run again. If one fails, fix the cause and re-run that file.
 
 ## Demo data
 
